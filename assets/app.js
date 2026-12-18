@@ -5,6 +5,7 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isEn = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
 
   /* ---------- 1. nav: 滚动加背景 ---------- */
   var nav = $('#nav');
@@ -22,7 +23,7 @@
     var setOpen = function (open) {
       panel.dataset.open = open ? 'true' : 'false';
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+      toggle.setAttribute('aria-label', open ? (isEn ? 'Close menu' : '关闭菜单') : (isEn ? 'Open menu' : '打开菜单'));
     };
     toggle.addEventListener('click', function () {
       setOpen(panel.dataset.open !== 'true');
@@ -103,7 +104,7 @@
       var text = btn.getAttribute('data-copy') || '';
       var done = function () {
         btn.dataset.done = 'true';
-        btn.textContent = '已复制';
+        btn.textContent = isEn ? 'Copied' : '已复制';
         setTimeout(function () {
           btn.dataset.done = 'false';
           btn.textContent = original;
@@ -136,6 +137,54 @@
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
       history.replaceState(null, '', location.pathname);
+    });
+  }
+
+  /* ---------- 8. 字号 A+/A− ---------- */
+  var FS_KEY = 'loggie_fs';
+  var fs = 1;
+  try { fs = parseFloat(localStorage.getItem(FS_KEY)) || 1; } catch (e) { fs = 1; }
+  fs = Math.min(1.35, Math.max(0.85, fs));
+  var applyFS = function () { document.documentElement.style.setProperty('--fs', String(fs)); };
+  applyFS();
+  $$('[data-font]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var dir = btn.getAttribute('data-font') === 'inc' ? 0.1 : -0.1;
+      fs = Math.round(Math.min(1.35, Math.max(0.85, fs + dir)) * 100) / 100;
+      try { localStorage.setItem(FS_KEY, String(fs)); } catch (e) {}
+      applyFS();
+    });
+  });
+
+  /* ---------- 9. 首次进入选语言 ---------- */
+  var LANG_KEY = 'loggie_lang';
+  var langDlg = document.querySelector('#lang-choose');
+  var savedLang = null;
+  try { savedLang = localStorage.getItem(LANG_KEY); } catch (e) { savedLang = null; }
+  if (isEn && savedLang === null) {
+    try { localStorage.setItem(LANG_KEY, 'en'); } catch (e) {}
+    savedLang = 'en';
+  }
+  if (langDlg && savedLang === null) {
+    if (typeof langDlg.showModal === 'function') { langDlg.showModal(); }
+    else { langDlg.setAttribute('open', ''); }
+  }
+  if (langDlg) {
+    $$('.lang-btn', langDlg).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var l = b.getAttribute('data-lang');
+        try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+        if (l !== (isEn ? 'en' : 'zh')) {
+          location.href = l === 'en' ? 'en.html' : 'index.html';
+        } else if (typeof langDlg.close === 'function') {
+          langDlg.close();
+        } else {
+          langDlg.removeAttribute('open');
+        }
+      });
+    });
+    langDlg.addEventListener('cancel', function () {
+      try { if (localStorage.getItem(LANG_KEY) === null) localStorage.setItem(LANG_KEY, 'zh'); } catch (e) {}
     });
   }
 })();

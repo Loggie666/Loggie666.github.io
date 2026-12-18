@@ -1250,10 +1250,99 @@ dialog.lb img {
 }
 
 
-/* ---------- 桌面端可读性：放大字号（rem 会按比例放大全站） ---------- */
+/* ---------- 可读性：基础字号 + A+/A− 缩放（--fs 由 JS 设置） ---------- */
+html { font-size: calc(16px * var(--fs, 1)); }
 @media (min-width: 1080px) {
-  html { font-size: 17.5px; }
+  html { font-size: calc(17.5px * var(--fs, 1)); }
 }
 @media (min-width: 1600px) {
-  html { font-size: 19px; }
+  html { font-size: calc(19px * var(--fs, 1)); }
 }
+
+/* ---------- 阅读设置：字号 + 语言 ---------- */
+.read-dock {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 96;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(13, 13, 21, 0.86);
+  border: 1px solid var(--line-strong);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+.read-dock button,
+.read-dock a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.read-dock button:hover,
+.read-dock a:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+}
+.read-dock .sep {
+  width: 1px;
+  height: 16px;
+  background: var(--line-strong);
+  margin: 0 2px;
+}
+@media (max-width: 520px) {
+  .read-dock { right: 12px; bottom: 14px; }
+  .read-dock button, .read-dock a { min-width: 32px; height: 28px; padding: 0 8px; }
+}
+
+/* ---------- 首次进入：语言选择 ---------- */
+dialog.lang-dialog {
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  padding: 26px 26px 22px;
+  background: #0e0e16;
+  color: var(--ink);
+  width: min(380px, 84vw);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+dialog.lang-dialog::backdrop {
+  background: rgba(4, 4, 8, 0.72);
+  backdrop-filter: blur(4px);
+}
+.lang-dialog h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.lang-dialog p { font-size: 0.86rem; color: var(--dim); margin: 0 0 16px; line-height: 1.7; }
+.lang-dialog .lang-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 13px 16px;
+  margin-top: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.lang-dialog .lang-btn:hover { background: rgba(255, 255, 255, 0.07); border-color: var(--indigo); }
+.lang-dialog .lang-btn small { display: block; color: var(--dim); font-size: 0.78rem; margin-top: 2px; }
+
+/* ---------- English page: slightly smaller hero headline so it wraps cleanly ---------- */
+html[lang="en"] .hero h1 { font-size: clamp(2rem, 4.3vw, 3.3rem); max-width: 18em; }
