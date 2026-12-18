@@ -9,12 +9,12 @@
   --bg-soft: #0b0b12;
   --panel: rgba(255, 255, 255, 0.028);
   --panel-hover: rgba(255, 255, 255, 0.05);
-  --line: rgba(255, 255, 255, 0.085);
+  --line: rgba(255, 255, 255, 0.11);
   --line-strong: rgba(255, 255, 255, 0.16);
 
   --ink: #eef2f8;
-  --ink-2: #b6c0d0;
-  --dim: #8b95a6;
+  --ink-2: #c7d0de;
+  --dim: #9fabbd;
 
   --indigo: #7c82f5;
   --violet: #b071f0;
@@ -50,7 +50,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.8;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -1247,4 +1247,13 @@ dialog.lb img {
     opacity: 1;
     transform: none;
   }
+}
+
+
+/* ---------- 桌面端可读性：放大字号（rem 会按比例放大全站） ---------- */
+@media (min-width: 1080px) {
+  html { font-size: 17.5px; }
+}
+@media (min-width: 1600px) {
+  html { font-size: 19px; }
 }
